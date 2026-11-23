@@ -1,6 +1,5 @@
 from contextlib import asynccontextmanager
-
-from fastapi import FastAPI, HTTPException, Depends, APIRouter
+from fastapi import FastAPI, HTTPException, Depends
 from shortener.core.security import require_api_key
 from shortener.core import db
 from shortener.core.routes_shorten import router
