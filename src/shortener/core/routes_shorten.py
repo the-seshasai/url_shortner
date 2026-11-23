@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from shortener.core import service
 from shortener.core.codegen import make_cipher
 from shortener.core.config import get_settings
-from shortener.core.schemas import ShortenRequest, ShortenResponse
+from shortener.core.schema import ShortenRequest, ShortenResponse
 from shortener.core.security import require_api_key
 
 router = APIRouter()
