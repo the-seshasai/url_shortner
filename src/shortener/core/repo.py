@@ -45,3 +45,10 @@ def get_target(code: str) -> dict | None:
             (code,),
         )
         return cur.fetchone()
+
+def add_clicks(code: str, n: int) -> None:
+    with db.pool.connection() as conn:
+        conn.execute(
+            "UPDATE url_mappings SET click_count = click_count + %s WHERE short_code = %s",
+            (n, code),
+        )
