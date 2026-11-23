@@ -19,10 +19,3 @@ app.include_router(router)
 @app.get("/healthz")
 def healthz() -> dict:
     return {"status": "ok"}
-
-@router.get("/analytics/{code}", dependencies=[Depends(require_api_key)])
-def analytics(code: str) -> dict:
-    row = repo.get_stats(code)
-    if row is None:
-        raise HTTPException(status_code=404, detail="code not found")
-    return row

@@ -3,7 +3,7 @@ from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from shortener.core import service
+from shortener.core import service, repo
 from shortener.core.codegen import make_cipher
 from shortener.core.config import get_settings
 from shortener.core.schema import ShortenRequest, ShortenResponse
@@ -38,3 +38,10 @@ def shorten(body: ShortenRequest) -> ShortenResponse:
         raise HTTPException(status_code=503, detail="could not generate a code, try again")
 
     return ShortenResponse(code=code, short_url=f"{settings.base_url.rstrip('/')}/{code}")
+
+@router.get("/analytics/{code}", dependencies=[Depends(require_api_key)])
+def analytics(code: str) -> dict:
+    row = repo.get_stats(code)
+    if row is None:
+        raise HTTPException(status_code=404, detail="code not found")
+    return row
