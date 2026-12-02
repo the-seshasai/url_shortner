@@ -17,3 +17,6 @@ wheels/
 
 # real secret values - never commit (the *.env.example templates are committed)
 k8s/secrets/*.env
+
+# account-specific Terraform backend settings
+infra/backend.hcl
