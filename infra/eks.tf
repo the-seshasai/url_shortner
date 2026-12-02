@@ -16,7 +16,7 @@ module "eks" {
     kube-proxy             = {}
     vpc-cni                = { before_compute = true }
     eks-pod-identity-agent = { before_compute = true }
-    aws-ebs-csi-driver     = {
+    aws-ebs-csi-driver = {
       resolve_conflicts_on_create = "OVERWRITE"
       pod_identity_association = [{
         role_arn        = aws_iam_role.ebs_csi.arn

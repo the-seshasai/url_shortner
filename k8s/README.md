@@ -4,7 +4,8 @@ Layout: `base/` holds the manifests, `overlays/prod/` sets the image and any pro
 Postgres and Redis run in the cluster as StatefulSets on gp3 EBS volumes.
 
 Preview:  `kubectl kustomize k8s/overlays/prod`
-Apply:    `kubectl apply -k k8s/overlays/prod`
+First on a new cluster: `kubectl apply -k k8s/cluster`, then the Secrets (below).
+Apply:    `kubectl apply -k k8s/overlays/prod` (CI does this on every push to main)
 
 ## Secrets (real values are never committed)
 
@@ -12,7 +13,7 @@ This repository is public. `k8s/secrets/*.env` is gitignored; only the `*.env.ex
 
 First time: copy each `.env.example` to `.env`, fill it in, then:
 
-    kubectl apply -f k8s/base/namespace.yaml
+    kubectl apply -k k8s/cluster
     kubectl apply -k k8s/secrets
 
 After changing a value, apply again and restart the app:

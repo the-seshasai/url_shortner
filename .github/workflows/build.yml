@@ -1,4 +1,4 @@
-name: build-and-push
+name: build-and-deploy
 
 on:
   push:
@@ -8,37 +8,73 @@ permissions:
   id-token: write   # lets the job request the OIDC token
   contents: read
 
+concurrency:
+  group: deploy-main   # never run two deploys at once
+
 jobs:
-  image:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: shortener
+          POSTGRES_PASSWORD: shortener
+          POSTGRES_DB: shortener
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U shortener"
+          --health-interval 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+    env:   # throwaway values for the test containers only
+      DATABASE_URL: postgresql://shortener:shortener@localhost:5432/shortener
+      REDIS_URL: redis://localhost:6379/0
+      CODE_KEY: "00112233445566778899aabbccddeeff"
+      API_KEY: test-only-api-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest
+
+  deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Show OIDC claims
-        run: |
-          python3 - <<'EOF'
-          import os, json, base64, urllib.request
-          req = urllib.request.Request(
-              os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&audience=sts.amazonaws.com",
-              headers={"Authorization": "bearer " + os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"]},
-          )
-          tok = json.load(urllib.request.urlopen(req))["value"]
-          p = tok.split(".")[1]
-          p += "=" * (-len(p) % 4)
-          c = json.loads(base64.urlsafe_b64decode(p))
-          print({k: c.get(k) for k in ("sub", "aud", "repository", "ref")})
-          EOF
+
       - uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ vars.AWS_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
 
       - id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
+      # tags are immutable, so a re-run must not push the same SHA again
+      - id: image
+        run: |
+          echo "ref=${{ steps.ecr.outputs.registry }}/shortner:${{ github.sha }}" >> "$GITHUB_OUTPUT"
+          if docker manifest inspect "${{ steps.ecr.outputs.registry }}/shortner:${{ github.sha }}" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: docker/setup-buildx-action@v3
 
       - uses: docker/build-push-action@v6
+        if: steps.image.outputs.exists != 'true'
         with:
           context: .
           push: true
-          tags: ${{ steps.ecr.outputs.registry }}/shortner:${{ github.sha }}
+          tags: ${{ steps.image.outputs.ref }}
+
+      - name: Deploy to EKS
+        run: |
+          aws eks update-kubeconfig --name shortener --region "${{ vars.AWS_REGION }}"
+          (cd k8s/overlays/prod && kustomize edit set image "shortener=${{ steps.image.outputs.ref }}")
+          kubectl apply -k k8s/overlays/prod
+          kubectl -n shortener rollout status deploy/shorten-api --timeout=180s
+          kubectl -n shortener rollout status deploy/redirect --timeout=180s

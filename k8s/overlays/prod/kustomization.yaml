@@ -4,6 +4,6 @@ resources:
   - ../../base
 images:
   - name: shortener
-    newName: 224391044609.dkr.ecr.us-east-1.amazonaws.com/shortner
-    newTag: 067af76afea2ddfe36a00e3da2e5511fc7967694   # CI will set this to the git SHA: kustomize edit set image shortener=...:<sha>
+    newName: ACCOUNT_ID.dkr.ecr.us-east-1.amazonaws.com/shortner
+    newTag: 067af76afea2ddfe36a00e3da2e5511fc7967694   # placeholder registry above: CI sets the real image. CI will set this to the git SHA: kustomize edit set image shortener=...:<sha>
 

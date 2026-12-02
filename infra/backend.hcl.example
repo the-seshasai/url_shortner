@@ -1,0 +1,4 @@
+# copy to backend.hcl, then:
+#   terraform -chdir=infra init -backend-config=backend.hcl
+#   terraform -chdir=infra/ci init -backend-config=../backend.hcl
+bucket = "shortener-tfstate-<ACCOUNT_ID>"
