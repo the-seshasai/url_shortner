@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: shortener
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /healthz
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}]'
+spec:
+  ingressClassName: alb
+  rules:
+    - http:
+        paths:
+          # API endpoints (need X-API-Key)
+          - path: /shorten
+            pathType: Exact
+            backend: { service: { name: shorten-api, port: { number: 80 } } }
+          - path: /analytics
+            pathType: Prefix
+            backend: { service: { name: shorten-api, port: { number: 80 } } }
+          # everything else is a short code
+          - path: /
+            pathType: Prefix
+            backend: { service: { name: redirect, port: { number: 80 } } }

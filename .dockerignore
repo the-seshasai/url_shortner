@@ -11,3 +11,6 @@ __pycache__/
 .vscode
 .idea
 tests
+
+# never send secret values into the image build
+k8s/secrets/*.env
