@@ -6,6 +6,11 @@ dist/
 wheels/
 *.egg-info
 
+#infra
+.terraform/
+*.tfstate
+*.tfstate.*
+
 # Virtual environments
 .venv
 .env
