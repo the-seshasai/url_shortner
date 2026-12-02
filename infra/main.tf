@@ -12,8 +12,8 @@ terraform {
     }
   }
 
+  # bucket name comes from backend.hcl (gitignored), see infra/backend.hcl.example
   backend "s3" {
-    bucket       = "shortener-tfstate-<ACCOUNT_ID>"
     key          = "eks/terraform.tfstate"
     region       = "us-east-1"
     use_lockfile = true
