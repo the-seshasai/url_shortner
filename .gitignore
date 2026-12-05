@@ -20,3 +20,6 @@ k8s/secrets/*.env
 
 # account-specific Terraform backend settings
 infra/backend.hcl
+
+#budget setup
+scripts/budgets.sh
