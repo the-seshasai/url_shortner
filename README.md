@@ -15,7 +15,7 @@ A self-hosted URL shortener on AWS EKS. Send a long URL, get a short link. Openi
 
 ### 1. AWS infrastructure
 
-![AWS infrastructure](docs/architecture/AWS_Infra.svg)
+![AWS infrastructure](docs/architecture/aws-infrastructure.svg)
 
 - A VPC with two public subnets, one per availability zone. There is no NAT gateway, to keep the cost down.
 - An EKS cluster with two `t3.medium` worker nodes, plus an ALB in front of it.
@@ -24,7 +24,7 @@ A self-hosted URL shortener on AWS EKS. Send a long URL, get a short link. Openi
 
 ### 2. Inside the cluster
 
-![Inside the cluster](docs/architecture/cluster_design.svg)
+![Inside the cluster](docs/architecture/cluster-design.png)
 
 - The `shortener` namespace runs shorten-api, redirect, Postgres, Redis and the flusher CronJob.
 - Postgres and Redis are StatefulSets on EBS volumes.
@@ -33,7 +33,7 @@ A self-hosted URL shortener on AWS EKS. Send a long URL, get a short link. Openi
 
 ### 3. Request flow
 
-![Request flow](docs/architecture/request_flow.svg)
+![Request flow](docs/architecture/request-flow.svg)
 
 - The ALB sends `/shorten` and `/analytics` to shorten-api, and everything else to redirect.
 - shorten-api makes a code and saves the link in Postgres.

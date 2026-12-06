@@ -23,3 +23,6 @@ infra/backend.hcl
 
 #budget setup
 scripts/budgets.sh
+
+# portfolio blog draft, kept local
+docs/blog-url-shortener-eks.md
