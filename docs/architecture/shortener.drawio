@@ -7,9 +7,6 @@
                 <mxCell id="c2" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;" value="URL shortener on AWS" vertex="1">
                     <mxGeometry height="30" width="900" x="40" y="-70" as="geometry"/>
                 </mxCell>
-                <mxCell id="c3" parent="1" style="text;html=1;fontSize=12;align=left;fontColor=#555555;" value="Created by Terraform, except the ALB (created by the Load Balancer Controller) and the EBS data volumes (created by the EBS CSI driver)" vertex="1">
-                    <mxGeometry height="24" width="1100" x="40" y="-40" as="geometry"/>
-                </mxCell>
                 <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=13;fillColor=none;strokeColor=#d79b00;strokeWidth=2;dashed=1;" value="AWS region us-east-1" vertex="1">
                     <mxGeometry height="640" width="960" x="220" y="40" as="geometry"/>
                 </mxCell>
@@ -70,9 +67,6 @@
                 <mxCell id="c23" edge="1" parent="1" source="c12" style="html=1;rounded=1;endArrow=block;endFill=1;fontSize=11;labelBackgroundColor=#ffffff;" target="c15" value="attached disk">
                     <mxGeometry relative="1" as="geometry"/>
                 </mxCell>
-                <mxCell id="c24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fontSize=12;fillColor=#fff2cc;strokeColor=#d6b656;fontColor=#000000;" value="No NAT gateway: nodes have public IPs and reach the internet through the internet gateway." vertex="1">
-                    <mxGeometry height="50" width="640" x="250" y="600" as="geometry"/>
-                </mxCell>
             </root>
         </mxGraphModel>
     </diagram>
@@ -83,9 +77,6 @@
                 <mxCell id="1" parent="0"/>
                 <mxCell id="c2" parent="1" style="text;html=1;fontSize=20;fontStyle=1;align=left;" value="Kubernetes workloads" vertex="1">
                     <mxGeometry height="30" width="900" x="40" y="-70" as="geometry"/>
-                </mxCell>
-                <mxCell id="c3" parent="1" style="text;html=1;fontSize=12;align=left;fontColor=#555555;" value="One Docker image runs shorten-api, redirect and flusher. Postgres and Redis use their official images." vertex="1">
-                    <mxGeometry height="24" width="1100" x="40" y="-40" as="geometry"/>
                 </mxCell>
                 <mxCell id="c4" parent="1" style="rounded=0;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=10;fontStyle=1;fontSize=13;fillColor=none;strokeColor=#d79b00;strokeWidth=2;dashed=1;" value="EKS cluster" vertex="1">
                     <mxGeometry height="730" width="960" x="200" y="30" as="geometry"/>

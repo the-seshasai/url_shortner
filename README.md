@@ -13,13 +13,37 @@ A self-hosted URL shortener on AWS EKS. Send a long URL, get a short link. Openi
 
 ## Architecture
 
-![Architecture](docs/architecture.png)
+### 1. AWS infrastructure
+
+![AWS infrastructure](docs/architecture/AWS_Infra.svg)
+
+- A VPC with two public subnets, one per availability zone. There is no NAT gateway, to keep the cost down.
+- An EKS cluster with two `t3.medium` worker nodes, plus an ALB in front of it.
+- GitHub Actions logs in to AWS with OIDC (no stored keys) and pushes images to ECR.
+- Terraform state lives in an S3 bucket.
+
+### 2. Inside the cluster
+
+![Inside the cluster](docs/architecture/cluster_design.svg)
+
+- The `shortener` namespace runs shorten-api, redirect, Postgres, Redis and the flusher CronJob.
+- Postgres and Redis are StatefulSets on EBS volumes.
+- The AWS Load Balancer Controller watches the Ingress and creates the ALB.
+- The flusher CronJob moves click counts from Redis into Postgres every minute.
+
+### 3. Request flow
+
+![Request flow](docs/architecture/request_flow.svg)
 
 - The ALB sends `/shorten` and `/analytics` to shorten-api, and everything else to redirect.
-- shorten-api makes a code and saves the link in Postgres. redirect checks Redis first, falls back to Postgres, and returns a 302.
-- Clicks are counted in Redis. A CronJob moves them into Postgres every minute.
-- Postgres and Redis run as StatefulSets on EBS volumes.
-- GitHub Actions tests, pushes the image to ECR, and deploys to the cluster.
+- shorten-api makes a code and saves the link in Postgres.
+- redirect checks Redis first, falls back to Postgres, and returns a 302. Each click is counted in Redis.
+
+### CI/CD
+
+GitHub Actions tests the code, pushes the image to ECR, and deploys to the cluster with Kustomize on every push to `main`.
+
+The editable source for all diagrams is `docs/architecture/shortener.drawio`.
 
 ## Run it in your own AWS account
 
