@@ -55,7 +55,7 @@ cp infra/backend.hcl.example infra/backend.hcl     # put your state bucket name 
 # 1. GitHub access to AWS (OIDC provider, ECR repo, CI role)
 terraform -chdir=infra/ci init -backend-config=../backend.hcl
 terraform -chdir=infra/ci apply
-# then set two GitHub repo variables: AWS_ROLE_ARN and AWS_REGION
+# then set a GitHub repo secret AWS_ROLE_ARN (the role ARN) and a repo variable AWS_REGION
 
 # 2. Cluster
 terraform -chdir=infra init -backend-config=backend.hcl
