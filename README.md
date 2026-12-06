@@ -39,12 +39,6 @@ A self-hosted URL shortener on AWS EKS. Send a long URL, get a short link. Openi
 - shorten-api makes a code and saves the link in Postgres.
 - redirect checks Redis first, falls back to Postgres, and returns a 302. Each click is counted in Redis.
 
-### CI/CD
-
-GitHub Actions tests the code, pushes the image to ECR, and deploys to the cluster with Kustomize on every push to `main`.
-
-The editable source for all diagrams is `docs/architecture/shortener.drawio`.
-
 ## Run it in your own AWS account
 
 Prerequisites: an AWS account, Terraform 1.10+, AWS CLI, kubectl, and a GitHub fork of this repo.
