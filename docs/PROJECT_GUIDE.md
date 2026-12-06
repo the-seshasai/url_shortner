@@ -1522,64 +1522,6 @@ CODE_KEY=<openssl rand -hex 16>
 API_KEY=<openssl rand -hex 32>
 ````
 
-## `.devcontainer/devcontainer.json`
-
-````json
-{
-  "name": "shortener",
-  "dockerComposeFile": "docker-compose.yml",
-  "service": "app",
-  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
-  "forwardPorts": [8001, 8002],
-  "postCreateCommand": "pip install uv && uv sync",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": { "moby": false }
-  },
-  "customizations": {
-    "vscode": {
-      "extensions": ["ms-python.python", "charliermarsh.ruff"]
-    }
-  }
-}
-````
-
-## `.devcontainer/docker-compose.yml`
-
-````yaml
-services:
-  app:
-    image: mcr.microsoft.com/devcontainers/python:3.12
-    volumes:
-      - ../..:/workspaces:cached
-    command: sleep infinity
-    environment:
-      DATABASE_URL: postgresql://shortener:shortener@postgres:5432/shortener
-      REDIS_URL: redis://redis:6379/0
-      BASE_URL: http://localhost:8001
-      CODE_KEY: "00112233445566778899aabbccddeeff"
-      API_KEY: "dev-only-api-key"
-    depends_on:
-      - postgres
-      - redis
-
-  postgres:
-    image: postgres:16
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: shortener
-      POSTGRES_PASSWORD: shortener
-      POSTGRES_DB: shortener
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-
-  redis:
-    image: redis:7
-    restart: unless-stopped
-
-volumes:
-  pgdata:
-````
-
 ## `.dockerignore`
 
 ````
@@ -1592,7 +1534,6 @@ __pycache__/
 .env
 .env.*
 !.env.example
-.devcontainer
 .vscode
 .idea
 tests
