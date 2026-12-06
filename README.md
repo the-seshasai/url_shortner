@@ -67,11 +67,14 @@ kubectl apply -k k8s/cluster
 cp k8s/secrets/postgres.env.example k8s/secrets/postgres.env     # fill in
 cp k8s/secrets/shortener.env.example k8s/secrets/shortener.env   # fill in
 kubectl apply -k k8s/secrets
-git push origin main                                  # CI builds and deploys
+git push origin main        # CI builds the image and creates the app pods (see below)
+kubectl -n shortener get pods --watch   # wait for shorten-api, redirect, postgres, redis: Running
 
 # 4. Public address
 kubectl -n shortener get ingress
 ```
+
+**How the pods get into the `shortener` namespace:** the `k8s/cluster` step only creates the namespace and the storage class, and `k8s/secrets` creates the two Secrets. The app itself (shorten-api, redirect, Postgres, Redis, the flusher and the Ingress) is deployed by the GitHub Actions workflow on every push to `main`. After it builds and pushes the image to ECR, it runs `kustomize edit set image` and then `kubectl apply -k k8s/overlays/prod`. You don't run that last command by hand: `k8s/overlays/prod` contains a placeholder image address that CI replaces with the real ECR image. The workflow needs the AWS_ROLE_ARN and AWS_REGION variables from step 1, and the cluster, namespace and secrets from steps 2 and 3, so push only after those exist. To redeploy without a code change, push an empty commit (`git commit --allow-empty -m "Deploy" && git push`).
 
 Put that address in `BASE_URL` in `k8s/secrets/shortener.env`, then run `kubectl apply -k k8s/secrets` and `kubectl -n shortener rollout restart deploy shorten-api redirect`. Short links use it.
 
