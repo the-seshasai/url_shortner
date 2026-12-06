@@ -5,6 +5,12 @@
 // Smoke check first (1 request, no load):
 //   k6 run -e BASE_URL=... -e API_KEY=... --iterations 1 --vus 1 --no-thresholds scripts/loadtest.js
 //
+// Pick what to test with -e MODE=read|write|mixed (default mixed) and the top speed with -e PEAK=<requests per second>:
+//   read:  only GET /<code>      (Redis cache hits; set LINKS=2000 so some reads miss the cache and go to Postgres)
+//   write: only POST /shorten    (every request is 2 Postgres queries)
+//   mixed: 98% reads, 2% writes
+// Examples: -e MODE=read -e PEAK=1000   |   -e MODE=write -e PEAK=100 -e LINKS=0
+//
 // The test stops by itself if errors or latency get bad. Total length is about 5 minutes.
 import http from 'k6/http';
 import { check, fail } from 'k6';
@@ -12,22 +18,24 @@ import { check, fail } from 'k6';
 const BASE_URL = (__ENV.BASE_URL || '').replace(/\/$/, '');
 const API_KEY = __ENV.API_KEY || '';
 const LINKS = Number(__ENV.LINKS || 50);        // links created before the test starts
-const WRITE_SHARE = Number(__ENV.WRITE_SHARE || 0.02); // share of requests that create a new link
+const MODE = __ENV.MODE || 'mixed';
+const PEAK = Number(__ENV.PEAK || 200);          // requests per second at the top of the ramp
+const WRITE_SHARE = MODE === 'write' ? 1 : MODE === 'read' ? 0 : Number(__ENV.WRITE_SHARE || 0.02);
 
 export const options = {
   scenarios: {
     mixed: {
       executor: 'ramping-arrival-rate',   // fixed requests per second, whatever the latency
-      startRate: 10,
+      startRate: Math.max(1, Math.round(PEAK / 20)),
       timeUnit: '1s',
       preAllocatedVUs: 50,
-      maxVUs: 300,
+      maxVUs: Number(__ENV.MAX_VUS || 500),
       stages: [
-        { target: 20, duration: '30s' },
-        { target: 50, duration: '1m' },
-        { target: 100, duration: '1m' },
-        { target: 200, duration: '1m' },
-        { target: 200, duration: '1m' },    // hold the peak
+        { target: Math.round(PEAK * 0.1), duration: '30s' },
+        { target: Math.round(PEAK * 0.25), duration: '1m' },
+        { target: Math.round(PEAK * 0.5), duration: '1m' },
+        { target: PEAK, duration: '1m' },
+        { target: PEAK, duration: '1m' },   // hold the peak
         { target: 0, duration: '30s' },
       ],
     },
@@ -36,9 +44,10 @@ export const options = {
     // abortOnFail ends the run early, so a broken or overloaded app does not keep running
     http_req_failed: [{ threshold: 'rate<0.05', abortOnFail: true, delayAbortEval: '20s' }],
     'http_req_duration{kind:redirect}': [{ threshold: 'p(95)<1000', abortOnFail: true, delayAbortEval: '30s' }],
-    'http_req_duration{kind:shorten}': ['p(95)<2000'],
+    'http_req_duration{kind:shorten}': [{ threshold: 'p(95)<1500', abortOnFail: true, delayAbortEval: '30s' }],
+    dropped_iterations: ['count<100'],   // k6 could not keep up: the app or this machine is the limit
   },
-  discardResponseBodies: false,
+  setupTimeout: '180s',
 };
 
 export function setup() {
@@ -64,7 +73,7 @@ function shorten(url) {
 }
 
 export default function (data) {
-  if (Math.random() < WRITE_SHARE) {
+  if (Math.random() < WRITE_SHARE || data.codes.length === 0) {
     const r = shorten(`https://example.com/load/${__VU}-${__ITER}-${Date.now()}`);
     check(r, { 'shorten 201': (x) => x.status === 201 });
     return;
